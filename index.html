@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>KGMOA Admin Analytics</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Google Font -->
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+  />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-soft: #020617;
+      --card: #020617;
+      --card-soft: #02081a;
+      --accent: #ef4444;         /* KGMOA red */
+      --accent-soft: #fecaca;
+      --accent-alt: #22c55e;
+      --border-subtle: #1f2937;
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --radius-lg: 18px;
+      --radius-pill: 999px;
+      --shadow-card: 0 18px 45px rgba(15, 23, 42, 0.75);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1f2937 0, #020617 50%, #000 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1440px;
+      margin: 12px;
+      background: linear-gradient(135deg, #020617 0, #020617 40%, #111827 100%);
+      border-radius: 28px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      overflow: hidden;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.9);
+    }
+
+    /* Sidebar */
+
+    .sidebar {
+      background: radial-gradient(circle at top left, #111827 0, #020617 55%);
+      border-right: 1px solid #1f2937;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 30%;
+      background: conic-gradient(
+        from 180deg,
+        #f97373,
+        #ef4444,
+        #be123c,
+        #ef4444,
+        #facc15
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 0 0 1px rgba(248, 250, 252, 0.2),
+        0 16px 35px rgba(220, 38, 38, 0.6);
+    }
+
+    .brand-title {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title span:first-child {
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      font-size: 15px;
+    }
+
+    .brand-title span:last-child {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .nav-section-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #6b7280;
+      margin: 18px 8px 8px;
+    }
+
+    .nav {
+      list-style: none;
+    }
+
+    .nav-item {
+      margin-bottom: 4px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 14px;
+      font-size: 13px;
+      color: #e5e7eb;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: 0.16s ease all;
+    }
+
+    .nav-link span.icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #f9fafb;
+      background: rgba(31, 41, 55, 0.9);
+    }
+
+    .nav-link.active {
+      background: radial-gradient(circle at top left, #b91c1c 0, #7f1d1d 55%);
+      border-color: rgba(248, 250, 252, 0.09);
+      box-shadow: 0 14px 28px rgba(185, 28, 28, 0.55);
+    }
+
+    .nav-link.active span.icon {
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    .nav-link:hover:not(.active) {
+      background: rgba(15, 23, 42, 0.85);
+      border-color: rgba(55, 65, 81, 0.9);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid #1f2937;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .pill {
+      border-radius: var(--radius-pill);
+      border: 1px solid #1f2937;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pill span.label {
+      font-size: 11px;
+    }
+
+    .pill span.badge {
+      background: rgba(34, 197, 94, 0.19);
+      color: #bbf7d0;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .sidebar-footer a {
+      color: #9ca3af;
+      text-decoration: none;
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .sidebar-footer a:hover {
+      opacity: 1;
+      color: #e5e7eb;
+    }
+
+    /* Main */
+
+    .main {
+      padding: 18px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .title-block h1 {
+      font-size: 22px;
+      letter-spacing: 0.01em;
+    }
+
+    .title-block p {
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      border-radius: 999px;
+      border: 1px solid #1f2937;
+      padding: 7px 12px;
+      font-size: 11px;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .chip strong {
+      color: #e5e7eb;
+    }
+
+    .select {
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 999px;
+      border: 1px solid #374151;
+      padding: 7px 12px;
+      font-size: 12px;
+      color: #e5e7eb;
+      outline: none;
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #1f2937;
+      font-size: 12px;
+      color: #e5e7eb;
+    }
+
+    .user-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #fecaca, #b91c1c);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: #020617;
+    }
+
+    /* KPI cards */
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, #020617 0, #020617 55%);
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(31, 41, 55, 0.95);
+      padding: 14px 14px 12px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 6px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .card-tag {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid #1f2937;
+      color: #9ca3af;
+    }
+
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .kpi-sub {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .trend-up {
+      color: #4ade80;
+      font-weight: 500;
+    }
+
+    .trend-down {
+      color: #f97373;
+      font-weight: 500;
+    }
+
+    .kpi-spark {
+      position: absolute;
+      right: -30px;
+      bottom: -6px;
+      width: 110px;
+      height: 52px;
+      opacity: 0.27;
+      background: radial-gradient(circle at top, #fecaca 0, transparent 65%);
+      filter: blur(0.5px);
+    }
+
+    /* Layout for charts/sections */
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 2.1fr) minmax(0, 1.3fr);
+      gap: 14px;
+    }
+
+    .grid-2-reverse {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1.35fr);
+      gap: 14px;
+    }
+
+    .card-body-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .card-body-header h2 {
+      font-size: 14px;
+    }
+
+    .card-body-header span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .chart-wrapper {
+      position: relative;
+      width: 100%;
+      height: 220px;
+    }
+
+    .chart-wrapper-sm {
+      height: 190px;
+    }
+
+    /* Table */
+
+    .table-wrapper {
+      max-height: 230px;
+      overflow: auto;
+      margin-top: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    thead {
+      position: sticky;
+      top: 0;
+      background: #020617;
+      z-index: 1;
+    }
+
+    th,
+    td {
+      padding: 7px 8px;
+      text-align: left;
+      border-bottom: 1px solid #111827;
+      white-space: nowrap;
+    }
+
+    th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #6b7280;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #020617;
+      border: 1px solid #111827;
+      overflow: hidden;
+    }
+
+    .progress-bar-inner {
+      height: 100%;
+      background: linear-gradient(90deg, #22c55e, #16a34a);
+      width: 55%;
+    }
+
+    .pill-soft {
+      border-radius: 999px;
+      padding: 3px 7px;
+      font-size: 11px;
+      background: rgba(37, 99, 235, 0.15);
+      color: #bfdbfe;
+      border: 1px solid rgba(37, 99, 235, 0.4);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pill-soft.red {
+      background: rgba(248, 113, 113, 0.1);
+      color: #fecaca;
+      border-color: rgba(248, 113, 113, 0.4);
+    }
+
+    .pill-soft.green {
+      background: rgba(52, 211, 153, 0.12);
+      color: #bbf7d0;
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    /* Responsive */
+
+    @media (max-width: 1100px) {
+      .app-shell {
+        grid-template-columns: 72px minmax(0, 1fr);
+      }
+
+      .brand-title span:last-child {
+        display: none;
+      }
+
+      .brand-title span:first-child {
+        font-size: 13px;
+      }
+
+      .nav-link span.label-text {
+        display: none;
+      }
+
+      .nav-link {
+        justify-content: center;
+      }
+
+      .nav-section-label {
+        text-align: center;
+        font-size: 9px;
+      }
+    }
+
+    @media (max-width: 920px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .grid-2,
+      .grid-2-reverse {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .app-shell {
+        margin: 4px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .app-shell {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .sidebar {
+        display: none; /* you can change to collapsible later */
+      }
+
+      .top-bar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .controls {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-shell">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">KG</div>
+        <div class="brand-title">
+          <span>KGMOA Admin</span>
+          <span>Analytics workspace</span>
+        </div>
+      </div>
+
+      <div class="nav-section-label">Primary</div>
+      <ul class="nav">
+        <li class="nav-item">
+          <a class="nav-link active">
+            <span class="icon">📊</span>
+            <span class="label-text">Overview</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link">
+            <span class="icon">👥</span>
+            <span class="label-text">Members</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link">
+            <span class="icon">💳</span>
+            <span class="label-text">Subscriptions</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link">
+            <span class="icon">📍</span>
+            <span class="label-text">Districts</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link">
+            <span class="icon">📨</span>
+            <span class="label-text">Engagement</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link">
+            <span class="icon">⚙️</span>
+            <span class="label-text">Settings</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="nav-section-label">Status</div>
+      <div class="pill">
+        <span class="label">Today’s logins</span>
+        <span class="badge">142 online</span>
+      </div>
+
+      <div class="sidebar-footer">
+        <span>KGMOA Analytics Console v1.0</span>
+        <a href="#">View API health &nbsp;•&nbsp; 99.3% uptime</a>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+      <!-- Top bar -->
+      <div class="top-bar">
+        <div class="title-block">
+          <h1>Member Insights &amp; Collections</h1>
+          <p>Live snapshot of KGMOA membership, dues, and district performance.</p>
+        </div>
+        <div class="controls">
+          <div class="chip">
+            Window:
+            <strong id="dateRangeLabel">Jan 2024 – Dec 2024</strong>
+          </div>
+          <select id="yearFilter" class="select">
+            <option value="2024" selected>FY 2024</option>
+            <option value="2023">FY 2023</option>
+            <option value="2022">FY 2022</option>
+          </select>
+          <select id="districtFilter" class="select">
+            <option value="all" selected>All districts</option>
+            <option value="TVM">Thiruvananthapuram</option>
+            <option value="EKM">Ernakulam</option>
+            <option value="KTM">Kottayam</option>
+            <option value="CLT">Kozhikode</option>
+          </select>
+          <div class="user-pill">
+            <div class="user-avatar">AD</div>
+            <span>Super Admin</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI CARDS -->
+      <section class="kpi-grid">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Total registered members</div>
+              <div class="kpi-value" id="totalMembers">5,502</div>
+            </div>
+            <span class="card-tag">All Kerala</span>
+          </div>
+          <div class="kpi-sub">
+            <span>↑ 312 vs last year</span>
+            <span class="trend-up">+6.0%</span>
+          </div>
+          <div class="kpi-spark"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Active &amp; verified</div>
+              <div class="kpi-value" id="activeMembers">4,918</div>
+            </div>
+            <span class="card-tag">KYC + dues ok</span>
+          </div>
+          <div class="kpi-sub">
+            <span>89.4% of total</span>
+            <span class="trend-up">↑ 2.1% QoQ</span>
+          </div>
+          <div class="kpi-spark"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Pending verification</div>
+              <div class="kpi-value" id="pendingMembers">324</div>
+            </div>
+            <span class="card-tag">Watchlist</span>
+          </div>
+          <div class="kpi-sub">
+            <span>Docs or payment pending</span>
+            <span class="trend-down">–12 this week</span>
+          </div>
+          <div class="kpi-spark"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Annual dues collected</div>
+              <div class="kpi-value" id="duesCollected">₹ 2.92 Cr</div>
+            </div>
+            <span class="card-tag">FY 2024</span>
+          </div>
+          <div class="kpi-sub">
+            <span>Target: ₹ 3.10 Cr</span>
+            <span class="trend-up">94.2% achieved</span>
+          </div>
+          <div class="kpi-spark"></div>
+        </article>
+      </section>
+
+      <!-- Charts row 1 -->
+      <section class="grid-2">
+        <article class="card">
+          <div class="card-body-header">
+            <div>
+              <h2>Membership growth trend</h2>
+              <span>New registrations vs resignations (monthly)</span>
+            </div>
+            <span class="pill-soft green">
+              ● Net positive inflow
+            </span>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="growthChart"></canvas>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-body-header">
+            <div>
+              <h2>Speciality distribution</h2>
+              <span>Top 6 specialities by active members</span>
+            </div>
+            <span class="pill-soft">
+              Live from speciality master
+            </span>
+          </div>
+          <div class="chart-wrapper chart-wrapper-sm">
+            <canvas id="specialityChart"></canvas>
+          </div>
+        </article>
+      </section>
+
+      <!-- Charts row 2 -->
+      <section class="grid-2-reverse">
+        <article class="card">
+          <div class="card-body-header">
+            <div>
+              <h2>District-wise membership &amp; collection</h2>
+              <span>Headcount (bars) vs dues collected (line)</span>
+            </div>
+            <span class="pill-soft red">
+              🔍 Tap a bar above to drill down (future)
+            </span>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="districtChart"></canvas>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-body-header">
+            <div>
+              <h2>Engagement &amp; app usage</h2>
+              <span>Last 30 days</span>
+            </div>
+            <span class="pill-soft">
+              Push / in-app events
+            </span>
+          </div>
+          <div class="chart-wrapper chart-wrapper-sm">
+            <canvas id="engagementChart"></canvas>
+          </div>
+        </article>
+      </section>
+
+      <!-- Table row -->
+      <section class="card">
+        <div class="card-body-header">
+          <div>
+            <h2>District snapshot</h2>
+            <span>Filter by district to see that region’s comparatives.</span>
+          </div>
+          <span class="pill-soft">
+            Export as CSV / PDF (hook here)
+          </span>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>District</th>
+                <th>Members</th>
+                <th>Active</th>
+                <th>Dues collected</th>
+                <th>Target %</th>
+                <th>WhatsApp reach</th>
+                <th>Flags</th>
+              </tr>
+            </thead>
+            <tbody id="districtTableBody">
+              <!-- Filled by JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      // ************ Dummy data (replace with API calls later) ************
+      const yearData = {
+        2024: {
+          label: "FY 2024",
+          range: "Jan 2024 – Dec 2024",
+          growth: {
+            months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug"],
+            joins: [92, 110, 134, 120, 145, 132, 126, 118],
+            exits: [14, 12, 18, 11, 16, 13, 10, 9]
+          },
+          speciality: {
+            labels: [
+              "General Medicine",
+              "Paediatrics",
+              "General Surgery",
+              "OBG",
+              "Orthopaedics",
+              "Anaesthesia"
+            ],
+            counts: [820, 610, 575, 540, 460, 390]
+          },
+          districts: [
+            {
+              name: "Thiruvananthapuram",
+              short: "TVM",
+              members: 840,
+              active: 772,
+              dues: 48,
+              targetPct: 96,
+              whatsappReach: "92%",
+              flags: "On target"
+            },
+            {
+              name: "Ernakulam",
+              short: "EKM",
+              members: 910,
+              active: 842,
+              dues: 53,
+              targetPct: 98,
+              whatsappReach: "94%",
+              flags: "High digital use"
+            },
+            {
+              name: "Kottayam",
+              short: "KTM",
+              members: 510,
+              active: 468,
+              dues: 27.5,
+              targetPct: 89,
+              whatsappReach: "88%",
+              flags: "Focus on renewal"
+            },
+            {
+              name: "Thrissur",
+              short: "TSR",
+              members: 620,
+              active: 581,
+              dues: 33.2,
+              targetPct: 93,
+              whatsappReach: "91%",
+              flags: "Steady growth"
+            },
+            {
+              name: "Kozhikode",
+              short: "CLT",
+              members: 590,
+              active: 541,
+              dues: 31.8,
+              targetPct: 92,
+              whatsappReach: "86%",
+              flags: "Upcoming campaign"
+            },
+            {
+              name: "Kannur",
+              short: "KNR",
+              members: 445,
+              active: 389,
+              dues: 22.1,
+              targetPct: 87,
+              whatsappReach: "83%",
+              flags: "More onboarding"
+            }
+          ],
+          engagement: {
+            labels: ["Daily active", "Push opened", "Polls answered", "Events RSVP", "Helpdesk tickets"],
+            scores: [72, 64, 41, 35, 18]
+          }
+        },
+        2023: {
+          label: "FY 2023",
+          range: "Jan 2023 – Dec 2023",
+          growth: {
+            months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug"],
+            joins: [80, 93, 102, 95, 104, 111, 108, 99],
+            exits: [18, 17, 19, 15, 21, 18, 15, 13]
+          },
+          speciality: {
+            labels: [
+              "General Medicine",
+              "Paediatrics",
+              "General Surgery",
+              "OBG",
+              "Orthopaedics",
+              "Anaesthesia"
+            ],
+            counts: [780, 580, 540, 505, 430, 360]
+          },
+          districts: [],
+          engagement: {
+            labels: ["Daily active", "Push opened", "Polls answered", "Events RSVP", "Helpdesk tickets"],
+            scores: [63, 57, 32, 29, 15]
+          }
+        },
+        2022: {
+          label: "FY 2022",
+          range: "Jan 2022 – Dec 2022",
+          growth: {
+            months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug"],
+            joins: [65, 74, 82, 77, 89, 95, 90, 84],
+            exits: [22, 21, 19, 18, 24, 23, 21, 19]
+          },
+          speciality: {
+            labels: [
+              "General Medicine",
+              "Paediatrics",
+              "General Surgery",
+              "OBG",
+              "Orthopaedics",
+              "Anaesthesia"
+            ],
+            counts: [720, 530, 497, 462, 398, 345]
+          },
+          districts: [],
+          engagement: {
+            labels: ["Daily active", "Push opened", "Polls answered", "Events RSVP", "Helpdesk tickets"],
+            scores: [51, 46, 25, 20, 11]
+          }
+        }
+      };
+
+      // ************ Helper: update table ************
+      function renderDistrictTable(yearKey, districtFilter) {
+        const tbody = document.getElementById("districtTableBody");
+        tbody.innerHTML = "";
+        const baseYear = yearData[yearKey];
+        const rows = baseYear.districts.length ? baseYear.districts : yearData["2024"].districts;
+
+        rows
+          .filter(function (d) {
+            if (districtFilter === "all") return true;
+            return d.short === districtFilter;
+          })
+          .forEach(function (d) {
+            const tr = document.createElement("tr");
+
+            const progressPercent = d.targetPct;
+            const duesFormatted = "₹ " + d.dues.toFixed(1) + " L";
+
+            tr.innerHTML =
+              "<td>" +
+              d.name +
+              "</td>" +
+              "<td>" +
+              d.members +
+              "</td>" +
+              "<td>" +
+              d.active +
+              "</td>" +
+              "<td>" +
+              duesFormatted +
+              "</td>" +
+              '<td><div class="progress-bar"><div class="progress-bar-inner" style="width:' +
+              progressPercent +
+              '%"></div></div><span style="font-size:11px;color:#9ca3af;">&nbsp;' +
+              progressPercent +
+              "%</span></td>" +
+              "<td>" +
+              d.whatsappReach +
+              "</td>" +
+              '<td><span class="pill-soft">' +
+              d.flags +
+              "</span></td>";
+
+            tbody.appendChild(tr);
+          });
+      }
+
+      // ************ Charts ************
+      var growthCtx = document.getElementById("growthChart").getContext("2d");
+      var specialityCtx = document.getElementById("specialityChart").getContext("2d");
+      var districtCtx = document.getElementById("districtChart").getContext("2d");
+      var engagementCtx = document.getElementById("engagementChart").getContext("2d");
+
+      var base = yearData["2024"];
+
+      var growthChart = new Chart(growthCtx, {
+        type: "line",
+        data: {
+          labels: base.growth.months,
+          datasets: [
+            {
+              label: "New registrations",
+              data: base.growth.joins,
+              borderWidth: 2,
+              tension: 0.35,
+              fill: true
+            },
+            {
+              label: "Resignations",
+              data: base.growth.exits,
+              borderWidth: 2,
+              tension: 0.35,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: { color: "#e5e7eb", font: { size: 11 } }
+            },
+            tooltip: {
+              mode: "index",
+              intersect: false
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: "#9ca3af", font: { size: 11 } }
+            },
+            y: {
+              grid: { color: "#111827" },
+              ticks: { color: "#9ca3af", font: { size: 11 }, stepSize: 20 }
+            }
+          }
+        }
+      });
+
+      var specialityChart = new Chart(specialityCtx, {
+        type: "doughnut",
+        data: {
+          labels: base.speciality.labels,
+          datasets: [
+            {
+              data: base.speciality.counts,
+              borderWidth: 1
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: "bottom",
+              labels: { color: "#e5e7eb", font: { size: 10 } }
+            }
+          },
+          cutout: "60%"
+        }
+      });
+
+      var districtLabels = base.districts.map(function (d) {
+        return d.short;
+      });
+      var districtMembers = base.districts.map(function (d) {
+        return d.members;
+      });
+      var districtDues = base.districts.map(function (d) {
+        return d.dues;
+      });
+
+      var districtChart = new Chart(districtCtx, {
+        type: "bar",
+        data: {
+          labels: districtLabels,
+          datasets: [
+            {
+              type: "bar",
+              label: "Members",
+              data: districtMembers,
+              borderWidth: 1
+            },
+            {
+              type: "line",
+              label: "Dues (Lakh ₹)",
+              data: districtDues,
+              borderWidth: 2,
+              tension: 0.3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: { color: "#e5e7eb", font: { size: 11 } }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: "#9ca3af", font: { size: 11 } }
+            },
+            y: {
+              grid: { color: "#111827" },
+              ticks: { color: "#9ca3af", font: { size: 11 } }
+            }
+          }
+        }
+      });
+
+      var engagementChart = new Chart(engagementCtx, {
+        type: "radar",
+        data: {
+          labels: base.engagement.labels,
+          datasets: [
+            {
+              label: "Engagement score",
+              data: base.engagement.scores,
+              borderWidth: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: "#e5e7eb", font: { size: 11 } } }
+          },
+          scales: {
+            r: {
+              angleLines: { color: "#111827" },
+              grid: { color: "#111827" },
+              pointLabels: { color: "#9ca3af", font: { size: 10 } },
+              ticks: { display: false, maxTicksLimit: 4 }
+            }
+          }
+        }
+      });
+
+      // ************ Filters ************
+      var yearFilter = document.getElementById("yearFilter");
+      var districtFilter = document.getElementById("districtFilter");
+      var dateRangeLabel = document.getElementById("dateRangeLabel");
+
+      function applyYearChange() {
+        var selectedYear = yearFilter.value;
+        var data = yearData[selectedYear];
+
+        dateRangeLabel.textContent = data.range;
+
+        // Growth
+        growthChart.data.labels = data.growth.months;
+        growthChart.data.datasets[0].data = data.growth.joins;
+        growthChart.data.datasets[1].data = data.growth.exits;
+        growthChart.update();
+
+        // Speciality
+        specialityChart.data.labels = data.speciality.labels;
+        specialityChart.data.datasets[0].data = data.speciality.counts;
+        specialityChart.update();
+
+        // Engagement
+        engagementChart.data.labels = data.engagement.labels;
+        engagementChart.data.datasets[0].data = data.engagement.scores;
+        engagementChart.update();
+
+        // District: if year has no district data, fall back to 2024’s for structure
+        var dBase = data.districts.length ? data : yearData["2024"];
+        districtChart.data.labels = dBase.districts.map(function (d) {
+          return d.short;
+        });
+        districtChart.data.datasets[0].data = dBase.districts.map(function (d) {
+          return d.members;
+        });
+        districtChart.data.datasets[1].data = dBase.districts.map(function (d) {
+          return d.dues;
+        });
+        districtChart.update();
+
+        renderDistrictTable(selectedYear, districtFilter.value);
+      }
+
+      function applyDistrictChange() {
+        renderDistrictTable(yearFilter.value, districtFilter.value);
+      }
+
+      yearFilter.addEventListener("change", applyYearChange);
+      districtFilter.addEventListener("change", applyDistrictChange);
+
+      // initial table
+      renderDistrictTable("2024", "all");
+    });
+  </script>
+</body>
+</html>
